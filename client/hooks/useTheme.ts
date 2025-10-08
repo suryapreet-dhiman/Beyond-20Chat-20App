@@ -10,7 +10,9 @@ export function useTheme() {
 
   useEffect(() => {
     const root = document.documentElement;
-    const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const systemDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
     const isDark = theme === "dark" || (theme === "system" && systemDark);
     root.classList.toggle("dark", isDark);
     localStorage.setItem("ncert-theme", theme);

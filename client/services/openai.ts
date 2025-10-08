@@ -30,9 +30,19 @@ export async function generateQuiz(req: QuizRequest): Promise<QuizResponse> {
   return (await res.json()) as QuizResponse;
 }
 
-export type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
-export type ChatRequest = { pdfId?: string; contextText?: string; messages: ChatMessage[] };
-export type ChatResponse = { message: ChatMessage; citations?: { page?: number; quote?: string }[] };
+export type ChatMessage = {
+  role: "user" | "assistant" | "system";
+  content: string;
+};
+export type ChatRequest = {
+  pdfId?: string;
+  contextText?: string;
+  messages: ChatMessage[];
+};
+export type ChatResponse = {
+  message: ChatMessage;
+  citations?: { page?: number; quote?: string }[];
+};
 
 export async function chatWithTutor(req: ChatRequest): Promise<ChatResponse> {
   const res = await fetch("/api/chat", {

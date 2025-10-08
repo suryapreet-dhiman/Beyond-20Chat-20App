@@ -24,13 +24,15 @@ function fallbackQuiz() {
         id: id(),
         type: "SAQ",
         question: "State Newton's first law.",
-        answer: "A body remains in its state of rest or uniform motion unless acted upon by an external force.",
+        answer:
+          "A body remains in its state of rest or uniform motion unless acted upon by an external force.",
       },
       {
         id: id(),
         type: "LAQ",
         question: "Explain conservation of energy with an example.",
-        answer: "Energy cannot be created or destroyed, only transformed; total energy remains constant in an isolated system.",
+        answer:
+          "Energy cannot be created or destroyed, only transformed; total energy remains constant in an isolated system.",
       },
     ],
   };
@@ -49,7 +51,10 @@ export const handleQuiz: RequestHandler = async (req, res) => {
 
     const resp = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-4o-mini",
         messages: [
@@ -70,7 +75,10 @@ export const handleQuiz: RequestHandler = async (req, res) => {
     const content = data.choices?.[0]?.message?.content || "{}";
     const parsed = JSON.parse(content);
     // ensure ids
-    parsed.questions = (parsed.questions || []).map((q: any) => ({ ...q, id: q.id || Math.random().toString(36).slice(2) }));
+    parsed.questions = (parsed.questions || []).map((q: any) => ({
+      ...q,
+      id: q.id || Math.random().toString(36).slice(2),
+    }));
     res.json(parsed);
   } catch (e: any) {
     console.error(e);

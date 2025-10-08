@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { getPdfBlobUrl } from "@/services/pdfStorage";
 
-export default function PdfViewer({ pdfId, height }: { pdfId?: string; height?: number }) {
+export default function PdfViewer({
+  pdfId,
+  height,
+}: {
+  pdfId?: string;
+  height?: number;
+}) {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -18,12 +24,26 @@ export default function PdfViewer({ pdfId, height }: { pdfId?: string; height?: 
     };
   }, [pdfId]);
 
-  if (!pdfId) return <div className="h-full w-full grid place-items-center text-muted-foreground">Select or upload a PDF to start.</div>;
-  if (!url) return <div className="h-full w-full grid place-items-center text-muted-foreground">Loading PDF…</div>;
+  if (!pdfId)
+    return (
+      <div className="h-full w-full grid place-items-center text-muted-foreground">
+        Select or upload a PDF to start.
+      </div>
+    );
+  if (!url)
+    return (
+      <div className="h-full w-full grid place-items-center text-muted-foreground">
+        Loading PDF…
+      </div>
+    );
 
   return (
     <div className="w-full h-full">
-      <iframe title="PDF" src={url} className="w-full h-full rounded-lg border" />
+      <iframe
+        title="PDF"
+        src={url}
+        className="w-full h-full rounded-lg border"
+      />
     </div>
   );
 }

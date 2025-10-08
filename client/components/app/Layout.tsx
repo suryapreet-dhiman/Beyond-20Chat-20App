@@ -10,13 +10,26 @@ export type LayoutProps = {
   selectedPdfName?: string;
 };
 
-export default function Layout({ children, onUploadPdf, onAddPdfUrl, pdfsCount, selectedPdfName }: LayoutProps) {
+export default function Layout({
+  children,
+  onUploadPdf,
+  onAddPdfUrl,
+  pdfsCount,
+  selectedPdfName,
+}: LayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar onToggleSidebar={() => setCollapsed((c) => !c)} selectedPdfName={selectedPdfName} />
+      <Navbar
+        onToggleSidebar={() => setCollapsed((c) => !c)}
+        selectedPdfName={selectedPdfName}
+      />
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar collapsed={collapsed} onUploadPdf={onUploadPdf} onAddPdfUrl={onAddPdfUrl} />
+        <Sidebar
+          collapsed={collapsed}
+          onUploadPdf={onUploadPdf}
+          onAddPdfUrl={onAddPdfUrl}
+        />
         <main className="flex-1 overflow-auto bg-gradient-to-b from-background to-muted/30">
           {children}
         </main>

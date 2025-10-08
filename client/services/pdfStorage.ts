@@ -28,11 +28,14 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-function withStore<T>(mode: IDBTransactionMode, fn: (db: IDBDatabase, tx: IDBTransaction) => void): Promise<T> {
+function withStore<T>(
+  mode: IDBTransactionMode,
+  fn: (db: IDBDatabase, tx: IDBTransaction) => void,
+): Promise<T> {
   return new Promise(async (resolve, reject) => {
     const db = await openDb();
     const tx = db.transaction([STORE, "pdf_blobs"], mode);
-    tx.oncomplete = () => resolve((undefined as unknown) as T);
+    tx.oncomplete = () => resolve(undefined as unknown as T);
     tx.onerror = () => reject(tx.error);
     fn(db, tx);
   });
@@ -57,7 +60,10 @@ export async function savePdfFile(file: File): Promise<StoredPdf> {
   return meta;
 }
 
-export async function savePdfFromUrl(url: string, name?: string): Promise<StoredPdf> {
+export async function savePdfFromUrl(
+  url: string,
+  name?: string,
+): Promise<StoredPdf> {
   const id = crypto.randomUUID();
   const meta: StoredPdf = {
     id,
@@ -80,7 +86,9 @@ export async function listPdfs(): Promise<StoredPdf[]> {
     const store = tx.objectStore(STORE);
     const req = store.getAll();
     req.onsuccess = () => {
-      const items = (req.result as StoredPdf[]).sort((a, b) => b.createdAt - a.createdAt);
+      const items = (req.result as StoredPdf[]).sort(
+        (a, b) => b.createdAt - a.createdAt,
+      );
       resolve(items);
     };
     req.onerror = () => reject(req.error);

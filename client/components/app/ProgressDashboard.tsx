@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { AttemptRecord } from "./QuizPanel";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 function loadAttempts(): AttemptRecord[] {
   try {
@@ -23,7 +31,10 @@ export default function ProgressDashboard() {
   }, [attempts]);
 
   const chartData = attempts
-    .map((a) => ({ ts: a.finishedAt || a.startedAt, score: Math.round((a.score || 0) * 100) }))
+    .map((a) => ({
+      ts: a.finishedAt || a.startedAt,
+      score: Math.round((a.score || 0) * 100),
+    }))
     .reverse();
 
   return (
@@ -39,25 +50,40 @@ export default function ProgressDashboard() {
         </div>
         <div className="rounded-lg border p-4 bg-card">
           <div className="text-sm text-muted-foreground">Recent Score</div>
-          <div className="text-3xl font-bold mt-2">{attempts[0] ? Math.round((attempts[0].score || 0) * 100) : 0}%</div>
+          <div className="text-3xl font-bold mt-2">
+            {attempts[0] ? Math.round((attempts[0].score || 0) * 100) : 0}%
+          </div>
         </div>
       </div>
       <div className="rounded-lg border p-4 bg-card">
-        <div className="text-sm text-muted-foreground mb-2">Score Over Time</div>
+        <div className="text-sm text-muted-foreground mb-2">
+          Score Over Time
+        </div>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ left: 10, right: 10 }}>
               <defs>
                 <linearGradient id="score" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.7}/>
-                  <stop offset="95%" stopColor="#22d3ee" stopOpacity={0.2}/>
+                  <stop offset="5%" stopColor="#6366f1" stopOpacity={0.7} />
+                  <stop offset="95%" stopColor="#22d3ee" stopOpacity={0.2} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="ts" tickFormatter={(v) => new Date(v).toLocaleDateString()} />
+              <XAxis
+                dataKey="ts"
+                tickFormatter={(v) => new Date(v).toLocaleDateString()}
+              />
               <YAxis domain={[0, 100]} />
-              <Tooltip formatter={(v: any) => `${v}%`} labelFormatter={(v) => new Date(v).toLocaleString()} />
-              <Area type="monotone" dataKey="score" stroke="#6366f1" fill="url(#score)" />
+              <Tooltip
+                formatter={(v: any) => `${v}%`}
+                labelFormatter={(v) => new Date(v).toLocaleString()}
+              />
+              <Area
+                type="monotone"
+                dataKey="score"
+                stroke="#6366f1"
+                fill="url(#score)"
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>

@@ -8,8 +8,12 @@ import { Button } from "@/components/ui/button";
 import { listPdfs, savePdfFile, savePdfFromUrl } from "@/services/pdfStorage";
 
 export default function Index() {
-  const [activeTab, setActiveTab] = useState<"pdf" | "quiz" | "chat" | "progress">("pdf");
-  const [selectedPdf, setSelectedPdf] = useState<string | undefined>(new URLSearchParams(location.search).get("pdf") || undefined);
+  const [activeTab, setActiveTab] = useState<
+    "pdf" | "quiz" | "chat" | "progress"
+  >("pdf");
+  const [selectedPdf, setSelectedPdf] = useState<string | undefined>(
+    new URLSearchParams(location.search).get("pdf") || undefined,
+  );
   const [pdfName, setPdfName] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -43,14 +47,38 @@ export default function Index() {
       <section className="max-w-screen-2xl mx-auto p-4 space-y-4">
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500 bg-clip-text text-transparent">NCERT Revision Hub</h1>
-            <p className="text-muted-foreground mt-1">AI-Powered Web App for Student Revision</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500 bg-clip-text text-transparent">
+              NCERT Revision Hub
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              AI-Powered Web App for Student Revision
+            </p>
           </div>
           <div className="flex gap-2">
-            <Button variant={activeTab === "pdf" ? "default" : "secondary"} onClick={() => setActiveTab("pdf")}>PDF View</Button>
-            <Button variant={activeTab === "quiz" ? "default" : "secondary"} onClick={() => setActiveTab("quiz")}>Quiz</Button>
-            <Button variant={activeTab === "chat" ? "default" : "secondary"} onClick={() => setActiveTab("chat")}>Chat</Button>
-            <Button variant={activeTab === "progress" ? "default" : "secondary"} onClick={() => setActiveTab("progress")}>Progress</Button>
+            <Button
+              variant={activeTab === "pdf" ? "default" : "secondary"}
+              onClick={() => setActiveTab("pdf")}
+            >
+              PDF View
+            </Button>
+            <Button
+              variant={activeTab === "quiz" ? "default" : "secondary"}
+              onClick={() => setActiveTab("quiz")}
+            >
+              Quiz
+            </Button>
+            <Button
+              variant={activeTab === "chat" ? "default" : "secondary"}
+              onClick={() => setActiveTab("chat")}
+            >
+              Chat
+            </Button>
+            <Button
+              variant={activeTab === "progress" ? "default" : "secondary"}
+              onClick={() => setActiveTab("progress")}
+            >
+              Progress
+            </Button>
           </div>
         </header>
 
