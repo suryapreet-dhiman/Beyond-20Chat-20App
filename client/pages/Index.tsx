@@ -1,62 +1,124 @@
-import { DemoResponse } from "@shared/api";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Layout from "@/components/app/Layout";
+import PdfViewer from "@/components/app/PdfViewer";
+import QuizPanel from "@/components/app/QuizPanel";
+import ChatPanel from "@/components/app/ChatPanel";
+import ProgressDashboard from "@/components/app/ProgressDashboard";
+import { Button } from "@/components/ui/button";
+import { listPdfs, savePdfFile, savePdfFromUrl } from "@/services/pdfStorage";
 
 export default function Index() {
-  const [exampleFromServer, setExampleFromServer] = useState("");
-  // Fetch users on component mount
-  useEffect(() => {
-    fetchDemo();
-  }, []);
+  const [activeTab, setActiveTab] = useState<
+    "pdf" | "quiz" | "chat" | "progress"
+  >("pdf");
+  const [selectedPdf, setSelectedPdf] = useState<string | undefined>(
+    new URLSearchParams(location.search).get("pdf") || undefined,
+  );
+  const [pdfName, setPdfName] = useState<string | undefined>(undefined);
 
-  // Example of how to fetch data from the server (if needed)
-  const fetchDemo = async () => {
-    try {
-      const response = await fetch("/api/demo");
-      const data = (await response.json()) as DemoResponse;
-      setExampleFromServer(data.message);
-    } catch (error) {
-      console.error("Error fetching hello:", error);
-    }
-  };
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const id = params.get("pdf") || undefined;
+    setSelectedPdf(id);
+    (async () => {
+      if (!id) return setPdfName(undefined);
+      const items = await listPdfs();
+      const found = items.find((i) => i.id === id);
+      setPdfName(found?.name);
+    })();
+  }, [location.search]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200">
-      <div className="text-center">
-        {/* TODO: FUSION_GENERATION_APP_PLACEHOLDER replace everything here with the actual app! */}
-        <h1 className="text-2xl font-semibold text-slate-800 flex items-center justify-center gap-3">
-          <svg
-            className="animate-spin h-8 w-8 text-slate-400"
-            viewBox="0 0 50 50"
-          >
-            <circle
-              className="opacity-30"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-            />
-            <circle
-              className="text-slate-600"
-              cx="25"
-              cy="25"
-              r="20"
-              stroke="currentColor"
-              strokeWidth="5"
-              fill="none"
-              strokeDasharray="100"
-              strokeDashoffset="75"
-            />
-          </svg>
-          Generating your app...
-        </h1>
-        <p className="mt-4 text-slate-600 max-w-md">
-          Watch the chat on the left for updates that might need your attention
-          to finish generating
-        </p>
-        <p className="mt-4 hidden max-w-md">{exampleFromServer}</p>
-      </div>
-    </div>
+    <Layout
+      onUploadPdf={async (f) => {
+        const meta = await savePdfFile(f);
+        setSelectedPdf(meta.id);
+        history.replaceState(null, "", `/?pdf=${meta.id}`);
+        setPdfName(meta.name);
+      }}
+      onAddPdfUrl={async (u) => {
+        const meta = await savePdfFromUrl(u);
+        setSelectedPdf(meta.id);
+        history.replaceState(null, "", `/?pdf=${meta.id}`);
+        setPdfName(meta.name);
+      }}
+      selectedPdfName={pdfName}
+    >
+      <section className="max-w-screen-2xl mx-auto p-4 space-y-4">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500 bg-clip-text text-transparent">
+              NCERT Revision Hub
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              AI-Powered Web App for Student Revision
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant={activeTab === "pdf" ? "default" : "secondary"}
+              onClick={() => setActiveTab("pdf")}
+            >
+              PDF View
+            </Button>
+            <Button
+              variant={activeTab === "quiz" ? "default" : "secondary"}
+              onClick={() => setActiveTab("quiz")}
+            >
+              Quiz
+            </Button>
+            <Button
+              variant={activeTab === "chat" ? "default" : "secondary"}
+              onClick={() => setActiveTab("chat")}
+            >
+              Chat
+            </Button>
+            <Button
+              variant={activeTab === "progress" ? "default" : "secondary"}
+              onClick={() => setActiveTab("progress")}
+            >
+              Progress
+            </Button>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[60vh]">
+          {activeTab === "pdf" && (
+            <div className="lg:col-span-2 h-[70vh]">
+              <PdfViewer pdfId={selectedPdf} />
+            </div>
+          )}
+          {activeTab === "quiz" && (
+            <div className="lg:col-span-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="h-[70vh]">
+                  <PdfViewer pdfId={selectedPdf} />
+                </div>
+                <div className="h-[70vh] overflow-auto">
+                  <QuizPanel pdfId={selectedPdf} />
+                </div>
+              </div>
+            </div>
+          )}
+          {activeTab === "chat" && (
+            <div className="lg:col-span-2">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="h-[70vh]">
+                  <PdfViewer pdfId={selectedPdf} />
+                </div>
+                <div className="h-[70vh]">
+                  <ChatPanel pdfId={selectedPdf} />
+                </div>
+              </div>
+            </div>
+          )}
+          {activeTab === "progress" && (
+            <div className="lg:col-span-2">
+              <ProgressDashboard />
+            </div>
+          )}
+        </div>
+      </section>
+    </Layout>
   );
 }
